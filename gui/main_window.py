@@ -1,80 +1,154 @@
 """
+AI Movie Studio
 Main Window
 """
 
+from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (
-    QLabel,
+    QApplication,
     QMainWindow,
+    QDockWidget,
     QWidget,
-    QHBoxLayout,
 )
 
-from gui.dialogs.new_project_dialog import NewProjectDialog
-from gui.widgets.project_sidebar import ProjectSidebar
+from gui.widgets.app_toolbar import AppToolBar
+from gui.widgets.app_statusbar import AppStatusBar
+
+from gui.panels.project_panel import ProjectPanel
+from gui.panels.asset_panel import AssetPanel
+from gui.panels.preview_panel import PreviewPanel
+from gui.panels.properties_panel import PropertiesPanel
+from gui.panels.timeline_panel import TimelinePanel
 
 
 class MainWindow(QMainWindow):
-    """Application main window."""
+    """Main application window."""
 
     def __init__(self, context):
         super().__init__()
 
         self.context = context
 
-        self.setWindowTitle("AI Movie Studio")
-        self.resize(1400, 900)
+        self.setWindowTitle("AI Movie Studio v0.3")
+        self.resize(1600, 900)
 
         self.build_ui()
 
-        self.load_projects()
+    # -----------------------------------------------------
 
     def build_ui(self):
 
         self.create_menu()
 
-        container = QWidget()
+        self.create_toolbar()
 
-        layout = QHBoxLayout(container)
+        self.create_panels()
 
-        self.sidebar = ProjectSidebar()
+        self.create_statusbar()
 
-        self.workspace = QLabel(
-            "Welcome to AI Movie Studio"
-        )
-
-        layout.addWidget(self.sidebar, 1)
-        layout.addWidget(self.workspace, 4)
-
-        self.setCentralWidget(container)
-
-        self.statusBar().showMessage("Ready")
+    # -----------------------------------------------------
 
     def create_menu(self):
 
-        file_menu = self.menuBar().addMenu("&File")
+        menu = self.menuBar()
 
-        action = QAction("New Project", self)
+        file_menu = menu.addMenu("&File")
+        edit_menu = menu.addMenu("&Edit")
+        project_menu = menu.addMenu("&Project")
+        asset_menu = menu.addMenu("&Assets")
+        timeline_menu = menu.addMenu("&Timeline")
+        ai_menu = menu.addMenu("&AI")
+        render_menu = menu.addMenu("&Render")
+        help_menu = menu.addMenu("&Help")
 
-        action.triggered.connect(
-            self.open_new_project_dialog
+        exit_action = QAction("Exit", self)
+        exit_action.triggered.connect(QApplication.quit)
+
+        file_menu.addAction(exit_action)
+
+    # -----------------------------------------------------
+
+    def create_toolbar(self):
+
+        self.toolbar = AppToolBar(self)
+
+        self.addToolBar(self.toolbar)
+
+    # -----------------------------------------------------
+
+    def create_statusbar(self):
+
+        self.status = AppStatusBar(self)
+
+        self.setStatusBar(self.status)
+
+    # -----------------------------------------------------
+
+    def create_panels(self):
+
+        self.project_panel = ProjectPanel()
+        self.asset_panel = AssetPanel()
+        self.preview_panel = PreviewPanel()
+        self.properties_panel = PropertiesPanel()
+        self.timeline_panel = TimelinePanel()
+
+        self.addDockWidget(
+            Qt.LeftDockWidgetArea,
+            self.wrap_panel(
+                self.project_panel,
+                "Projects",
+            ),
         )
 
-        file_menu.addAction(action)
-
-    def load_projects(self):
-        """Load projects from database."""
-
-      projects = self.context.project_manager.get_projects()
-
-        self.sidebar.load_projects(projects)
-
-    def open_new_project_dialog(self):
-
-        dialog = NewProjectDialog(
-            self.context,
-            self
+        self.addDockWidget(
+            Qt.LeftDockWidgetArea,
+            self.wrap_panel(
+                self.asset_panel,
+                "Assets",
+            ),
         )
 
-        if dialog.exec():
-            self.load_projects()
+        self.addDockWidget(
+            Qt.RightDockWidgetArea,
+            self.wrap_panel(
+                self.preview_panel,
+                "Preview",
+            ),
+        )
+
+        self.addDockWidget(
+            Qt.RightDockWidgetArea,
+            self.wrap_panel(
+                self.properties_panel,
+                "Properties",
+            ),
+        )
+
+        self.addDockWidget(
+            Qt.BottomDockWidgetArea,
+            self.wrap_panel(
+                self.timeline_panel,
+                "Timeline",
+            ),
+        )
+
+        self.setCentralWidget(QWidget())
+
+    # -----------------------------------------------------
+
+    def wrap_panel(self, widget, title):
+
+        dock = QDockWidget(title)
+
+        dock.setWidget(widget)
+
+        dock.setFeatures(
+
+            QDockWidget.DockWidgetMovable
+            |
+            QDockWidget.DockWidgetFloatable
+
+        )
+
+        return dock

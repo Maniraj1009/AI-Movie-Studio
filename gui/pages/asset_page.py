@@ -4,9 +4,15 @@ Asset Page
 
 from pathlib import Path
 
+from PySide6.QtCore import Qt
+
+from PySide6.QtGui import QAction
+
 from PySide6.QtWidgets import (
     QWidget,
-    QHBoxLayout,
+    QVBoxLayout,
+    QSplitter,
+    QToolBar,
 )
 
 from gui.widgets.thumbnail_grid import ThumbnailGrid
@@ -21,15 +27,51 @@ class AssetPage(QWidget):
 
         self.context = context
 
-        layout = QHBoxLayout(self)
+        self.build_ui()
+
+    def build_ui(self):
+
+        root_layout = QVBoxLayout(self)
+        root_layout.setContentsMargins(0, 0, 0, 0)
+        root_layout.setSpacing(0)
+
+        # ----------------------------
+        # Toolbar
+        # ----------------------------
+        toolbar = QToolBar()
+
+        toolbar.addAction(QAction("Import", self))
+        toolbar.addAction(QAction("Refresh", self))
+        toolbar.addSeparator()
+        toolbar.addAction(QAction("Delete", self))
+
+        root_layout.addWidget(toolbar)
+
+        # ----------------------------
+        # Splitter
+        # ----------------------------
+        splitter = QSplitter(Qt.Horizontal)
 
         self.grid = ThumbnailGrid()
         self.preview = ImagePreview()
 
-        layout.addWidget(self.grid, 2)
-        layout.addWidget(self.preview, 3)
+        splitter.addWidget(self.grid)
+        splitter.addWidget(self.preview)
+
+        # 60% Assets | 40% Preview
+        splitter.setSizes([900, 600])
+
+        root_layout.addWidget(splitter)
+
+        # ----------------------------
+        # Signals
+        # ----------------------------
+        self.grid.image_selected.connect(
+            self.image_selected
+        )
 
     def load_project(self, project_name: str):
+        """Load project assets."""
 
         project_path = Path("projects") / project_name
 
@@ -40,4 +82,11 @@ class AssetPage(QWidget):
         self.grid.load_images(images)
 
         if images:
-            self.preview.show_image(images[0])
+            self.image_selected(images[0])
+
+    def image_selected(self, image_path: Path):
+        """Handle image selection."""
+
+        self.context.workspace.select_image(image_path)
+
+        self.preview.show_image(image_path)

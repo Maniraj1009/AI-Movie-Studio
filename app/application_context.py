@@ -3,12 +3,13 @@ Application Context
 
 Creates and owns all shared application services.
 """
-from core.workspace import WorkspaceManager
+
+from core.logger import configure_logging
+from core.config_manager import ConfigManager
 from core.database import DatabaseManager
 from core.project_manager import ProjectManager
-from core.config_manager import ConfigManager
-from core.logger import configure_logging
 from core.asset_manager import AssetManager
+from core.workspace import WorkspaceManager
 
 
 class ApplicationContext:
@@ -26,6 +27,12 @@ class ApplicationContext:
         self.database.initialize()
 
         self.project_manager = ProjectManager(self.database)
+
+        # NEW
+        self.asset_manager = AssetManager()
+
+        # NEW
+        self.workspace = WorkspaceManager()
 
         self.logger.info("Application context initialized.")
 
