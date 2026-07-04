@@ -1,45 +1,41 @@
 from PySide6.QtWidgets import (
+    QHBoxLayout,
     QMainWindow,
-    QLabel,
     QWidget,
-    QVBoxLayout,
 )
-from PySide6.QtCore import Qt
+
+from gui.components.menu_bar import MenuBar
+from gui.components.sidebar import Sidebar
+from gui.pages.dashboard import DashboardPage
 
 
 class MainWindow(QMainWindow):
-    """Main application window."""
 
     def __init__(self):
         super().__init__()
 
         self.setWindowTitle("AI Movie Studio")
-        self.resize(1400, 850)
 
-        self.setup_ui()
+        self.resize(1600, 900)
 
-    def setup_ui(self):
-        central = QWidget()
+        self.build_ui()
 
-        layout = QVBoxLayout()
+    def build_ui(self):
 
-        title = QLabel("Welcome to AI Movie Studio")
+        self.setMenuBar(MenuBar(self))
 
-        title.setAlignment(Qt.AlignCenter)
+        container = QWidget()
 
-        title.setStyleSheet("""
-            font-size:28px;
-            font-weight:bold;
-        """)
+        layout = QHBoxLayout()
 
-        layout.addStretch()
+        layout.setContentsMargins(0, 0, 0, 0)
 
-        layout.addWidget(title)
+        layout.addWidget(Sidebar())
 
-        layout.addStretch()
+        layout.addWidget(DashboardPage())
 
-        central.setLayout(layout)
+        container.setLayout(layout)
 
-        self.setCentralWidget(central)
+        self.setCentralWidget(container)
 
         self.statusBar().showMessage("Ready")

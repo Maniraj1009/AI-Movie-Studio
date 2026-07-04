@@ -1,0 +1,37 @@
+"""
+Application Context
+
+Creates and owns all shared application services.
+"""
+
+from core.database import DatabaseManager
+from core.project_manager import ProjectManager
+from core.config_manager import ConfigManager
+from core.logger import configure_logging
+
+
+class ApplicationContext:
+    """Application service container."""
+
+    def __init__(self):
+
+        self.logger = configure_logging()
+
+        self.logger.info("Creating application context...")
+
+        self.config = ConfigManager()
+
+        self.database = DatabaseManager()
+        self.database.initialize()
+
+        self.project_manager = ProjectManager(self.database)
+
+        self.logger.info("Application context initialized.")
+
+    def shutdown(self):
+
+        self.logger.info("Shutting down application...")
+
+        self.database.close()
+
+        self.logger.info("Application closed successfully.")

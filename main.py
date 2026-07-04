@@ -1,11 +1,17 @@
-from app.application import MovieStudioApplication
-from gui.main_window import MainWindow
+"""
+AI Movie Studio
+
+Entry Point
+"""
+
+from app.startup import StartupManager
 
 
 def main():
-    app = MovieStudioApplication()
-    window = MainWindow()
-    app.run(window)
+
+    startup = StartupManager()
+
+    startup.run()
 
 
 if __name__ == "__main__":
