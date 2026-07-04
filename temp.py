@@ -1,15 +1,23 @@
-from core.workspace import WorkspaceManager
+import sys
 
-workspace = WorkspaceManager()
+from PySide6.QtWidgets import QApplication
 
-workspace.open_project("Earth Stops Spinning")
+from gui.pages.asset_page import AssetPage
 
-print(workspace.current_project)
-print(workspace.current_project_path)
 
-workspace.select_image(
-    workspace.current_project_path /
-    "assets/images/image1.png"
-)
+class DummyContext:
+    from core.asset_manager import AssetManager
 
-print(workspace.current_image)
+    asset_manager = AssetManager()
+
+
+app = QApplication(sys.argv)
+
+page = AssetPage(DummyContext())
+
+page.load_project("Earth Stops Spinning")
+
+page.resize(1400, 800)
+page.show()
+
+app.exec()
