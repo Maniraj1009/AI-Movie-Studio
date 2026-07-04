@@ -1,1 +1,18 @@
 Architecture Decision Records
+
+Title:
+Project Creation Architecture
+
+Status:
+Accepted
+
+Decision:
+
+Project creation is handled exclusively by ProjectManager.
+
+Reasons:
+
+- Keeps business logic outside the GUI.
+- Makes project creation reusable.
+- Simplifies testing.
+- Supports future automation.
