@@ -1,11 +1,11 @@
 """
 Database Manager
-AI Movie Studio
 """
 
 from pathlib import Path
 import sqlite3
-from typing import List, Tuple
+
+from core.models import Project
 
 
 DATA_FOLDER = Path("data")
@@ -13,16 +13,16 @@ DATABASE_FILE = DATA_FOLDER / "movie_studio.db"
 
 
 class DatabaseManager:
-    """Handles all SQLite operations."""
+    """SQLite database manager."""
 
     def __init__(self):
+
         DATA_FOLDER.mkdir(exist_ok=True)
 
         self.connection = sqlite3.connect(DATABASE_FILE)
         self.cursor = self.connection.cursor()
 
     def initialize(self):
-        """Create all required tables."""
 
         self.cursor.execute("""
         CREATE TABLE IF NOT EXISTS projects(
@@ -55,8 +55,7 @@ class DatabaseManager:
         name: str,
         created_at: str,
         updated_at: str
-    ) -> None:
-        """Insert a new project."""
+    ):
 
         self.cursor.execute(
             """
@@ -64,35 +63,49 @@ class DatabaseManager:
             (name, created_at, updated_at)
             VALUES (?, ?, ?)
             """,
-            (name, created_at, updated_at)
+            (
+                name,
+                created_at,
+                updated_at,
+            ),
         )
 
         self.connection.commit()
 
-    def get_projects(self) -> List[Tuple]:
-        """Return every project."""
+    def get_projects(self) -> list[Project]:
+        """Return all projects."""
 
-        self.cursor.execute(
-            """
-            SELECT id, name, created_at
-            FROM projects
-            ORDER BY name
-            """
-        )
+        self.cursor.execute("""
+        SELECT
+            id,
+            name,
+            created_at,
+            updated_at
+        FROM projects
+        ORDER BY name
+        """)
 
-        return self.cursor.fetchall()
+        rows = self.cursor.fetchall()
+
+        return [
+            Project(
+                id=row[0],
+                name=row[1],
+                created_at=row[2],
+                updated_at=row[3],
+            )
+            for row in rows
+        ]
 
     def project_exists(self, name: str) -> bool:
-        """Check whether a project already exists."""
 
         self.cursor.execute(
             "SELECT id FROM projects WHERE name=?",
-            (name,)
+            (name,),
         )
 
         return self.cursor.fetchone() is not None
 
     def close(self):
-        """Close the database."""
 
         self.connection.close()

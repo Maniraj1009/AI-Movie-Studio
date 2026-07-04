@@ -8,6 +8,7 @@ from core.database import DatabaseManager
 from core.project_manager import ProjectManager
 from core.config_manager import ConfigManager
 from core.logger import configure_logging
+from core.asset_manager import AssetManager
 
 
 class ApplicationContext:

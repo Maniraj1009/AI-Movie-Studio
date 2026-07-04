@@ -1,20 +1,21 @@
 """
 Main Window
-
-Primary application window.
 """
 
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (
-    QMainWindow,
     QLabel,
+    QMainWindow,
+    QWidget,
+    QHBoxLayout,
 )
 
 from gui.dialogs.new_project_dialog import NewProjectDialog
+from gui.widgets.project_sidebar import ProjectSidebar
 
 
 class MainWindow(QMainWindow):
-    """Main application window."""
+    """Application main window."""
 
     def __init__(self, context):
         super().__init__()
@@ -26,40 +27,54 @@ class MainWindow(QMainWindow):
 
         self.build_ui()
 
+        self.load_projects()
+
     def build_ui(self):
-        """Build the main window."""
 
-        self._create_menu()
+        self.create_menu()
 
-        self.setCentralWidget(
-            QLabel(
-                "Welcome to AI Movie Studio"
-            )
+        container = QWidget()
+
+        layout = QHBoxLayout(container)
+
+        self.sidebar = ProjectSidebar()
+
+        self.workspace = QLabel(
+            "Welcome to AI Movie Studio"
         )
+
+        layout.addWidget(self.sidebar, 1)
+        layout.addWidget(self.workspace, 4)
+
+        self.setCentralWidget(container)
 
         self.statusBar().showMessage("Ready")
 
-    def _create_menu(self):
-        """Create menu bar."""
+    def create_menu(self):
 
-        menu = self.menuBar()
+        file_menu = self.menuBar().addMenu("&File")
 
-        file_menu = menu.addMenu("&File")
+        action = QAction("New Project", self)
 
-        new_project = QAction("New Project", self)
-
-        new_project.triggered.connect(
+        action.triggered.connect(
             self.open_new_project_dialog
         )
 
-        file_menu.addAction(new_project)
+        file_menu.addAction(action)
+
+    def load_projects(self):
+        """Load projects from database."""
+
+      projects = self.context.project_manager.get_projects()
+
+        self.sidebar.load_projects(projects)
 
     def open_new_project_dialog(self):
-        """Open the New Project dialog."""
 
         dialog = NewProjectDialog(
             self.context,
             self
         )
 
-        dialog.exec()
+        if dialog.exec():
+            self.load_projects()

@@ -11,39 +11,43 @@ from pathlib import Path
 import json
 import re
 
-
 INVALID_NAME_PATTERN = r'[<>:"/\\|?*]'
 
 
 class ProjectManager:
-    """Creates and manages AI Movie Studio projects."""
+    """Creates and manages projects."""
 
     def __init__(self, database):
         self.database = database
+
         self.projects_root = Path("projects")
         self.projects_root.mkdir(exist_ok=True)
 
-    # ---------------------------------------------------------
+    # ---------------------------------------------------
     # Public API
-    # ---------------------------------------------------------
+    # ---------------------------------------------------
 
-    def create_project(self, name: str) -> tuple[bool, str]:
-        """
-        Create a new project.
+    def get_projects(self):
+        """Return all projects."""
 
-        Returns:
-            (success, message)
-        """
+        return self.database.get_projects()
+
+    def project_exists(self, name: str):
+        """Check whether a project already exists."""
+
+        return self.database.project_exists(name)
+
+    def create_project(self, name: str):
 
         valid, message = self.validate_project_name(name)
 
         if not valid:
             return False, message
 
-        project_path = self.projects_root / name
+        if self.project_exists(name):
+            return False, "Project already exists."
 
-        if project_path.exists():
-            return False, "A project with this name already exists."
+        project_path = self.projects_root / name
 
         created = datetime.now().isoformat()
 
@@ -56,21 +60,18 @@ class ProjectManager:
         )
 
         self.database.create_project(
-            name=name,
-            created_at=created,
-            updated_at=created
+            name,
+            created,
+            created
         )
 
         return True, "Project created successfully."
 
-    # ---------------------------------------------------------
+    # ---------------------------------------------------
     # Validation
-    # ---------------------------------------------------------
+    # ---------------------------------------------------
 
-    def validate_project_name(
-        self,
-        name: str
-    ) -> tuple[bool, str]:
+    def validate_project_name(self, name):
 
         name = name.strip()
 
@@ -85,52 +86,55 @@ class ProjectManager:
 
         return True, ""
 
-    # ---------------------------------------------------------
+    # ---------------------------------------------------
     # Internal Helpers
-    # ---------------------------------------------------------
+    # ---------------------------------------------------
 
-    def _create_folder_structure(
-        self,
-        project_path: Path
-    ) -> None:
+    def _create_folder_structure(self, project_path):
 
         folders = [
-            "images",
-            "audio",
+            "assets",
+            "assets/images",
+            "assets/audio",
+            "assets/subtitles",
+            "assets/fonts",
+            "assets/overlays",
             "renders",
-            "subtitles",
-            "thumbnail"
+            "exports",
+            "cache",
+            "logs",
+            "thumbnails",
         ]
 
         project_path.mkdir()
 
         for folder in folders:
-            (project_path / folder).mkdir()
+            (project_path / folder).mkdir(parents=True, exist_ok=True)
 
     def _create_project_file(
         self,
-        project_path: Path,
-        name: str,
-        created: str
-    ) -> None:
+        project_path,
+        name,
+        created,
+    ):
 
         project = {
             "name": name,
-            "version": "0.1.0",
+            "version": "0.2.0",
             "created": created,
             "modified": created,
             "fps": 30,
-            "resolution": "1920x1080"
+            "resolution": "1920x1080",
         }
 
         with open(
             project_path / "project.json",
             "w",
-            encoding="utf-8"
+            encoding="utf-8",
         ) as file:
 
             json.dump(
                 project,
                 file,
-                indent=4
+                indent=4,
             )
