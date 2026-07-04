@@ -1,0 +1,9 @@
+PySide6
+opencv-python
+numpy
+Pillow
+ffmpeg-python
+moviepy
+tqdm
+rich
+python-dotenv
