@@ -3,7 +3,7 @@ Application Context
 
 Creates and owns all shared application services.
 """
-
+from core.workspace import WorkspaceManager
 from core.database import DatabaseManager
 from core.project_manager import ProjectManager
 from core.config_manager import ConfigManager
