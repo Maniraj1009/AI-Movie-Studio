@@ -16,3 +16,25 @@ Reasons:
 - Makes project creation reusable.
 - Simplifies testing.
 - Supports future automation.
+
+# ADR-008
+
+Title
+
+New Project Dialog
+
+Status
+
+Accepted
+
+Decision
+
+The GUI only collects user input.
+
+Project creation remains inside ProjectManager.
+
+Reasons
+
+- Keeps business logic out of the GUI.
+- Improves maintainability.
+- Makes the business layer independently testable.

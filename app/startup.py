@@ -1,8 +1,5 @@
 """
 Startup Manager
-
-Responsible for starting and shutting down
-AI Movie Studio.
 """
 
 from app.application import MovieStudioApplication
@@ -11,17 +8,22 @@ from gui.main_window import MainWindow
 
 
 class StartupManager:
-    """Coordinates application startup."""
+    """Application startup."""
 
     def __init__(self):
+
         self.context = ApplicationContext()
+
         self.application = MovieStudioApplication()
-        self.window = MainWindow()
+
+        self.window = MainWindow(
+            self.context
+        )
 
     def run(self):
-        """Start the application."""
 
-        self.application.run(self.window)
+        self.application.run(
+            self.window
+        )
 
         self.context.shutdown()
-        
