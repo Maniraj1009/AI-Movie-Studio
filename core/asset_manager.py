@@ -93,3 +93,19 @@ class AssetManager:
                 images.append(file)
 
         return sorted(images)
+
+    def delete_image(self, image_path: Path) -> tuple[bool, str]:
+        """Delete a supported image asset."""
+
+        if not image_path.exists():
+            return False, "Image does not exist."
+
+        if not image_path.is_file():
+            return False, "Selected asset is not a file."
+
+        if image_path.suffix.lower() not in SUPPORTED_IMAGE_FORMATS:
+            return False, "Selected asset is not a supported image."
+
+        image_path.unlink()
+
+        return True, "Image deleted successfully."

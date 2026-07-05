@@ -51,6 +51,7 @@ class ThumbnailGrid(QWidget):
         """Load images into the grid."""
 
         self.images = images
+        self.selected_item = None
         self.rebuild_grid()
 
     def resizeEvent(self, event):

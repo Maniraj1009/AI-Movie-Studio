@@ -88,6 +88,14 @@ Format : {data['format']}
 Size : {data['size']}"""
         )
 
+    def clear(self):
+        """Clear the preview."""
+
+        self.current_image = None
+        self.image.clear()
+        self.image.setText("No image selected")
+        self.info_label.setText("No image selected")
+
     def resizeEvent(self, event):
         """Update preview when resized."""
 

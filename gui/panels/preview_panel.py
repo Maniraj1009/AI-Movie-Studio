@@ -1,40 +1,60 @@
 """
 Preview Panel
+
+Displays the selected asset.
 """
 
 from pathlib import Path
 
 from PySide6.QtWidgets import (
     QWidget,
-    QVBoxLayout,
     QLabel,
+    QVBoxLayout,
+    QFrame,
 )
 
 from gui.widgets.image_preview import ImagePreview
 
 
 class PreviewPanel(QWidget):
-    """Displays the selected image."""
+    """Panel responsible for previewing assets."""
 
-    def __init__(self, parent=None):
-        super().__init__(parent)
+    def __init__(self):
+        super().__init__()
 
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(8, 8, 8, 8)
-        layout.setSpacing(8)
+        self.build_ui()
+
+    def build_ui(self):
+
+        root = QVBoxLayout(self)
+
+        root.setContentsMargins(8, 8, 8, 8)
+        root.setSpacing(10)
 
         title = QLabel("Preview")
+
         title.setStyleSheet("""
             QLabel{
-                font-size:15px;
+                font-size:16px;
                 font-weight:bold;
             }
         """)
 
+        separator = QFrame()
+        separator.setFrameShape(QFrame.Shape.HLine)
+
         self.preview = ImagePreview()
 
-        layout.addWidget(title)
-        layout.addWidget(self.preview)
+        root.addWidget(title)
+        root.addWidget(separator)
+        root.addWidget(self.preview)
 
     def show_image(self, image_path: Path):
+        """Display the selected image."""
+
         self.preview.show_image(image_path)
+
+    def clear(self):
+        """Clear the preview."""
+
+        self.preview.clear()

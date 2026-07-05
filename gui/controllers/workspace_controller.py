@@ -28,7 +28,8 @@ class WorkspaceController:
         self.properties_panel = properties_panel
         self.statusbar = statusbar
 
-        self.current_project = None
+        self.current_project: str | None = None
+        self.current_image: Path | None = None
 
         self.connect_signals()
 
@@ -44,6 +45,14 @@ class WorkspaceController:
 
         self.asset_panel.image_selected.connect(
             self.image_selected
+        )
+
+        self.asset_panel.refresh_requested.connect(
+            self.refresh_assets
+        )
+
+        self.asset_panel.delete_requested.connect(
+            self.delete_selected_image
         )
 
     # -------------------------------------------------
@@ -74,28 +83,82 @@ class WorkspaceController:
         """Load images for the selected project."""
 
         self.current_project = project_name
+        self.current_image = None
 
-        project_folder = Path("projects") / project_name
-
-        images = self.context.asset_manager.get_images(
-            project_folder
-        )
-
-        self.asset_panel.load_images(images)
+        self.asset_panel.set_project_active(True)
+        self.refresh_assets()
 
         self.statusbar.set_project(project_name)
-        self.statusbar.set_image_count(len(images))
 
+    def refresh_assets(self):
+        """Reload images for the current project."""
+
+        if self.current_project is None:
+            self.statusbar.showMessage("Select a project first.", 4000)
+            return
+
+        images = self._get_current_project_images()
+
+        self.current_image = None
+        self.asset_panel.load_images(images)
+        self.statusbar.set_image_count(len(images))
+        self.statusbar.set_selection("None")
         self.properties_panel.clear()
+        self.preview_panel.clear()
 
         if images:
             self.image_selected(images[0])
+
+    def import_images(self, source_folder: Path) -> tuple[bool, str]:
+        """Import images into the current project and refresh assets."""
+
+        if self.current_project is None:
+            return False, "Select a project before importing assets."
+
+        success, message, imported, skipped = (
+            self.context.asset_manager.import_images(
+                source_folder,
+                self._get_current_project_folder(),
+            )
+        )
+
+        if success:
+            message = (
+                f"{message} Imported: {imported}. Skipped: {skipped}."
+            )
+            self.refresh_assets()
+
+        self.statusbar.showMessage(message, 5000)
+
+        return success, message
+
+    def delete_selected_image(self) -> tuple[bool, str]:
+        """Delete the selected image and refresh assets."""
+
+        image_path = self.asset_panel.get_selected_image()
+
+        if image_path is None:
+            message = "Select an image before deleting."
+            self.statusbar.showMessage(message, 4000)
+            return False, message
+
+        success, message = self.context.asset_manager.delete_image(
+            image_path
+        )
+
+        if success:
+            self.refresh_assets()
+
+        self.statusbar.showMessage(message, 4000)
+
+        return success, message
 
     # -------------------------------------------------
 
     def image_selected(self, image_path: Path):
         """Display the selected image."""
 
+        self.current_image = image_path
         self.preview_panel.show_image(image_path)
 
         metadata = ImageService.get_metadata(image_path)
@@ -109,3 +172,19 @@ class WorkspaceController:
         self.statusbar.set_selection(
             metadata["filename"]
         )
+
+    # -------------------------------------------------
+
+    def _get_current_project_folder(self) -> Path:
+        """Return the current project folder."""
+
+        return Path("projects") / str(self.current_project)
+
+    def _get_current_project_images(self) -> list[Path]:
+        """Return images for the current project."""
+
+        images = self.context.asset_manager.get_images(
+            self._get_current_project_folder()
+        )
+
+        return images

@@ -3,6 +3,8 @@ AI Movie Studio
 Main Window
 """
 
+from pathlib import Path
+
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (
@@ -11,6 +13,7 @@ from PySide6.QtWidgets import (
     QDockWidget,
     QWidget,
     QMessageBox,
+    QFileDialog,
 )
 
 from gui.controllers.workspace_controller import WorkspaceController
@@ -89,6 +92,9 @@ class MainWindow(QMainWindow):
         self.toolbar = AppToolBar(self)
         self.toolbar.new_project_action.triggered.connect(
             self.show_new_project_dialog
+        )
+        self.toolbar.import_action.triggered.connect(
+            self.show_import_images_dialog
         )
 
         self.addToolBar(self.toolbar)
@@ -171,6 +177,10 @@ class MainWindow(QMainWindow):
             statusbar=self.status,
         )
 
+        self.asset_panel.import_requested.connect(
+            self.show_import_images_dialog
+        )
+
     def show_new_project_dialog(self):
         """Open the new project dialog and create the project."""
 
@@ -194,6 +204,36 @@ class MainWindow(QMainWindow):
         QMessageBox.warning(
             self,
             "Unable to Create Project",
+            message,
+        )
+
+    def show_import_images_dialog(self):
+        """Open a folder picker and import images."""
+
+        folder = QFileDialog.getExistingDirectory(
+            self,
+            "Import Images",
+            str(Path("sample_images")),
+        )
+
+        if not folder:
+            return
+
+        success, message = self.workspace_controller.import_images(
+            Path(folder)
+        )
+
+        if success:
+            QMessageBox.information(
+                self,
+                "Images Imported",
+                message,
+            )
+            return
+
+        QMessageBox.warning(
+            self,
+            "Unable to Import Images",
             message,
         )
 
