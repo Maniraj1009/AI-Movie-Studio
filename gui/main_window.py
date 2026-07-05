@@ -10,7 +10,11 @@ from PySide6.QtWidgets import (
     QMainWindow,
     QDockWidget,
     QWidget,
+    QMessageBox,
 )
+
+from gui.controllers.workspace_controller import WorkspaceController
+from gui.dialogs.new_project_dialog import NewProjectDialog
 
 from gui.widgets.app_toolbar import AppToolBar
 from gui.widgets.app_statusbar import AppStatusBar
@@ -35,47 +39,63 @@ class MainWindow(QMainWindow):
 
         self.build_ui()
 
-    # -----------------------------------------------------
+    # ---------------------------------------------------------
+    # Build UI
+    # ---------------------------------------------------------
 
     def build_ui(self):
+        """Create the application interface."""
 
         self.create_menu()
-
         self.create_toolbar()
-
+        self.create_statusbar()      # Must exist before controller
         self.create_panels()
 
-        self.create_statusbar()
-
-    # -----------------------------------------------------
+    # ---------------------------------------------------------
+    # Menu
+    # ---------------------------------------------------------
 
     def create_menu(self):
 
         menu = self.menuBar()
 
         file_menu = menu.addMenu("&File")
-        edit_menu = menu.addMenu("&Edit")
-        project_menu = menu.addMenu("&Project")
-        asset_menu = menu.addMenu("&Assets")
-        timeline_menu = menu.addMenu("&Timeline")
-        ai_menu = menu.addMenu("&AI")
-        render_menu = menu.addMenu("&Render")
-        help_menu = menu.addMenu("&Help")
+        menu.addMenu("&Edit")
+        menu.addMenu("&Project")
+        menu.addMenu("&Assets")
+        menu.addMenu("&Timeline")
+        menu.addMenu("&AI")
+        menu.addMenu("&Render")
+        menu.addMenu("&Help")
+
+        self.new_project_action = QAction("New Project", self)
+        self.new_project_action.triggered.connect(
+            self.show_new_project_dialog
+        )
 
         exit_action = QAction("Exit", self)
         exit_action.triggered.connect(QApplication.quit)
 
+        file_menu.addAction(self.new_project_action)
+        file_menu.addSeparator()
         file_menu.addAction(exit_action)
 
-    # -----------------------------------------------------
+    # ---------------------------------------------------------
+    # Toolbar
+    # ---------------------------------------------------------
 
     def create_toolbar(self):
 
         self.toolbar = AppToolBar(self)
+        self.toolbar.new_project_action.triggered.connect(
+            self.show_new_project_dialog
+        )
 
         self.addToolBar(self.toolbar)
 
-    # -----------------------------------------------------
+    # ---------------------------------------------------------
+    # Status Bar
+    # ---------------------------------------------------------
 
     def create_statusbar(self):
 
@@ -83,7 +103,9 @@ class MainWindow(QMainWindow):
 
         self.setStatusBar(self.status)
 
-    # -----------------------------------------------------
+    # ---------------------------------------------------------
+    # Panels
+    # ---------------------------------------------------------
 
     def create_panels(self):
 
@@ -133,22 +155,61 @@ class MainWindow(QMainWindow):
             ),
         )
 
+        # Empty central widget
         self.setCentralWidget(QWidget())
 
-    # -----------------------------------------------------
+        # -------------------------------------------------
+        # Controller
+        # -------------------------------------------------
+
+        self.workspace_controller = WorkspaceController(
+            context=self.context,
+            project_panel=self.project_panel,
+            asset_panel=self.asset_panel,
+            preview_panel=self.preview_panel,
+            properties_panel=self.properties_panel,
+            statusbar=self.status,
+        )
+
+    def show_new_project_dialog(self):
+        """Open the new project dialog and create the project."""
+
+        dialog = NewProjectDialog(self)
+
+        if dialog.exec() != dialog.Accepted:
+            return
+
+        success, message = self.workspace_controller.create_project(
+            dialog.get_project_name()
+        )
+
+        if success:
+            QMessageBox.information(
+                self,
+                "Project Created",
+                message,
+            )
+            return
+
+        QMessageBox.warning(
+            self,
+            "Unable to Create Project",
+            message,
+        )
+
+    # ---------------------------------------------------------
+    # Helper
+    # ---------------------------------------------------------
 
     def wrap_panel(self, widget, title):
 
-        dock = QDockWidget(title)
+        dock = QDockWidget(title, self)
 
         dock.setWidget(widget)
 
         dock.setFeatures(
-
             QDockWidget.DockWidgetMovable
-            |
-            QDockWidget.DockWidgetFloatable
-
+            | QDockWidget.DockWidgetFloatable
         )
 
         return dock

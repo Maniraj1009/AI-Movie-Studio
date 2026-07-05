@@ -17,12 +17,13 @@ class AppToolBar(QToolBar):
         self.build_toolbar()
 
     def build_toolbar(self):
+        """Build toolbar actions."""
 
-        self.new_project_action = QAction("🆕 New", self)
-        self.open_action = QAction("📂 Open", self)
-        self.import_action = QAction("🖼 Import", self)
-        self.save_action = QAction("💾 Save", self)
-        self.render_action = QAction("▶ Render", self)
+        self.new_project_action = QAction("New", self)
+        self.open_action = QAction("Open", self)
+        self.import_action = QAction("Import", self)
+        self.save_action = QAction("Save", self)
+        self.render_action = QAction("Render", self)
 
         self.addAction(self.new_project_action)
         self.addSeparator()

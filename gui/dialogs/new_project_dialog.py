@@ -11,19 +11,16 @@ from PySide6.QtWidgets import (
     QLabel,
     QLineEdit,
     QPushButton,
-    QMessageBox,
     QVBoxLayout,
     QHBoxLayout,
 )
 
 
 class NewProjectDialog(QDialog):
-    """Dialog for creating a new project."""
+    """Collect a project name from the user."""
 
-    def __init__(self, context, parent=None):
+    def __init__(self, parent=None):
         super().__init__(parent)
-
-        self.context = context
 
         self.setWindowTitle("New Project")
         self.setFixedWidth(420)
@@ -58,27 +55,12 @@ class NewProjectDialog(QDialog):
         layout.addSpacing(10)
         layout.addLayout(button_layout)
 
+    def get_project_name(self) -> str:
+        """Return the entered project name."""
+
+        return self.name_edit.text().strip()
+
     def create_project(self):
-        """Create the project."""
+        """Accept the dialog for controller-backed creation."""
 
-        project_name = self.name_edit.text()
-
-        success, message = self.context.project_manager.create_project(
-            project_name
-        )
-
-        if success:
-            QMessageBox.information(
-                self,
-                "Success",
-                message,
-            )
-
-            self.accept()
-
-        else:
-            QMessageBox.warning(
-                self,
-                "Unable to Create Project",
-                message,
-            )
+        self.accept()
